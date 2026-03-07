@@ -10,9 +10,25 @@ export const fetchAllActas = () =>
 export const fetchActaById = (idActa) =>
   pool.query(
     `
-    SELECT *
-    FROM actadereunion
-    WHERE idacta = $1
+    SELECT
+      ar.*,
+      materia.nombre AS materia,
+      motivo.nombremotivo AS motivo,
+      CONCAT(pf.nombres, ' ', pf.apellidopaterno, ' ', pf.apellidomaterno) AS padre_nombre,
+      COALESCE(
+        NULLIF(TRIM(CONCAT(prof.nombres, ' ', prof.apellidopaterno, ' ', prof.apellidomaterno)), ''),
+        NULLIF(TRIM(CONCAT(ps.nombres, ' ', ps.apellidopaterno, ' ', ps.apellidomaterno)), ''),
+        ar.usuariomodificacion,
+        'Sin registro'
+      ) AS docente_nombre
+    FROM actadereunion ar
+    LEFT JOIN materia ON ar.idmateria = materia.idmateria
+    LEFT JOIN motivo ON ar.idmotivo = motivo.idmotivo
+    LEFT JOIN reservarentrevista re ON re.idreservarentrevista = ar.idreservarentrevista
+    LEFT JOIN padredefamilia pf ON pf.idpadre = re.idpadre
+    LEFT JOIN profesor prof ON prof.idprofesor = re.idprofesor
+    LEFT JOIN psicologo ps ON ps.idpsicologo = re.idpsicologo
+    WHERE ar.idacta = $1
   `,
     [idActa]
   );
@@ -177,8 +193,10 @@ export const fetchActasByEstudiante = (idestudiante) =>
       motivo.nombremotivo AS motivo,
       CONCAT(pf.nombres, ' ', pf.apellidopaterno, ' ', pf.apellidomaterno) AS padre_nombre,
       COALESCE(
-        CONCAT(prof.nombres, ' ', prof.apellidopaterno, ' ', prof.apellidomaterno),
-        CONCAT(ps.nombres, ' ', ps.apellidopaterno, ' ', ps.apellidomaterno)
+        NULLIF(TRIM(CONCAT(prof.nombres, ' ', prof.apellidopaterno, ' ', prof.apellidomaterno)), ''),
+        NULLIF(TRIM(CONCAT(ps.nombres, ' ', ps.apellidopaterno, ' ', ps.apellidomaterno)), ''),
+        actadereunion.usuariomodificacion,
+        'Sin registro'
       ) AS docente_nombre
     FROM actadereunion
     INNER JOIN materia ON actadereunion.idmateria = materia.idmateria

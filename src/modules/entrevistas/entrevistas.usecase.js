@@ -1593,6 +1593,68 @@ export const obtenerListaEntrevistaPorRango = async (startDate, endDate) => {
   }
 };
 
+const formatSecondsAsTime = (totalSeconds) => {
+  if (!Number.isFinite(totalSeconds) || totalSeconds < 0) return null;
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(
+    2,
+    "0"
+  )}:${String(seconds).padStart(2, "0")}`;
+};
+
+export const obtenerComparativaTiemposPorRango = async (startDate, endDate) => {
+  try {
+    if (!startDate || !endDate) {
+      return fail(400, "startDate y endDate son obligatorios.");
+    }
+
+    const result = await repository.fetchComparativaTiemposPorRango(
+      startDate,
+      endDate
+    );
+    const rows = Array.isArray(result.rows) ? result.rows : [];
+
+    const comparativa = rows.map((row) => {
+      const tiempoEstimadoSegundos = Number(row.tiempo_estimado_segundos);
+      const tiempoRealSegundos = Number(row.tiempo_real_segundos);
+
+      const tiempoEstimado = Number.isFinite(tiempoEstimadoSegundos)
+        ? formatSecondsAsTime(tiempoEstimadoSegundos)
+        : "Sin registro";
+      const tiempoReal = Number.isFinite(tiempoRealSegundos)
+        ? formatSecondsAsTime(tiempoRealSegundos)
+        : "Sin registro";
+
+      let diferencia = "Sin registro";
+      if (Number.isFinite(tiempoEstimadoSegundos) && Number.isFinite(tiempoRealSegundos)) {
+        const delta = tiempoRealSegundos - tiempoEstimadoSegundos;
+        const signo = delta > 0 ? "+" : delta < 0 ? "-" : "";
+        diferencia = `${signo}${formatSecondsAsTime(Math.abs(delta))}`;
+      }
+
+      return {
+        idreservarentrevista: row.idreservarentrevista,
+        fecha: row.fecha,
+        estudiante: row.estudiante || "Sin registro",
+        motivo: row.motivo || "Sin registro",
+        tiempoEstimado,
+        tiempoReal,
+        diferencia,
+      };
+    });
+
+    return ok(comparativa);
+  } catch (error) {
+    console.error("Error al obtener la comparativa de tiempos por rango:", error.message);
+    return fail(
+      500,
+      `Error al obtener la comparativa de tiempos por rango: ${error.message}`
+    );
+  }
+};
+
 export const procesarCierreAgendaEntrevistas = async (fecha) => {
   try {
     if (!fecha) {

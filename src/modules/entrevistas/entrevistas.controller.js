@@ -176,6 +176,24 @@ export const obtenerListaEntrevistaPorRango = async (req, res) => {
   }
 };
 
+export const obtenerComparativaTiemposPorRango = async (req, res) => {
+  const { startDate, endDate } = req.body;
+  try {
+    const result = await entrevistasUsecase.obtenerComparativaTiemposPorRango(
+      startDate,
+      endDate
+    );
+    if (sendUsecaseError(res, result, "Error al obtener la comparativa de tiempos"))
+      return;
+    res.status(200).json(result.data);
+  } catch (error) {
+    console.error("Error al obtener la comparativa de tiempos:", error.message);
+    res.status(500).json({
+      error: `Error al obtener la comparativa de tiempos: ${error.message}`,
+    });
+  }
+};
+
 export const verEntrevistasPadres = async (req, res) => {
   const { idPadre } = req.params;
 

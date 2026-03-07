@@ -7,6 +7,7 @@ import {
   obtenerColaEsperaPrioridadFIFO,
   obtenerMetricasCola,
   obtenerFechasHabilitadas,
+  obtenerComparativaTiemposPorRango,
   obtenerListaEntrevistaPorFecha,
   obtenerListaEntrevistaPorRango,
   verEntrevistasPadres,
@@ -33,6 +34,7 @@ router.put('/eliminarEntrevista/:idReservarEntrevista', eliminarEntrevista);
 
 //Entrevista por rango 
 router.post('/obtener/entrevistas/rango', obtenerListaEntrevistaPorRango);
+router.post('/obtener/entrevistas/comparativa-rango', obtenerComparativaTiemposPorRango);
 
 router.post('/crear/reservarentrevista', insertarReservaEntrevista);
 

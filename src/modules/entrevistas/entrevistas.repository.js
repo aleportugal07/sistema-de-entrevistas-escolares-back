@@ -526,6 +526,7 @@ export const fetchEntrevistasPorRango = (startDate, endDate) =>
       re.idpsicologo,
       re.idestudiante,
       CONCAT(e.nombres, ' ', e.apellidopaterno, ' ', e.apellidomaterno) AS estudiante,
+      m.nombremotivo AS motivo,
       pr.tipoprioridad AS prioridad,
       re.idestado,
       COALESCE(te.nombre, 'Pendiente') AS estado_nombre,
@@ -596,4 +597,47 @@ export const fetchEntrevistasPorPadre = (idPadre) =>
              re.idreservarentrevista ASC;
   `,
     [idPadre]
+  );
+
+export const fetchComparativaTiemposPorRango = (startDate, endDate) =>
+  pool.query(
+    `
+    SELECT
+      re.idreservarentrevista,
+      TO_CHAR(re.fecha, 'YYYY-MM-DD') AS fecha,
+      COALESCE(
+        NULLIF(
+          TRIM(
+            CONCAT(
+              COALESCE(e.nombres, ''),
+              ' ',
+              COALESCE(e.apellidopaterno, ''),
+              ' ',
+              COALESCE(e.apellidomaterno, '')
+            )
+          ),
+          ''
+        ),
+        'Sin registro'
+      ) AS estudiante,
+      COALESCE(m.nombremotivo, 'Sin registro') AS motivo,
+      CASE
+        WHEN ce.tiempoesperaestimado IS NULL THEN NULL
+        ELSE EXTRACT(EPOCH FROM ce.tiempoesperaestimado)::int
+      END AS tiempo_estimado_segundos,
+      CASE
+        WHEN ta.duracionatencion IS NULL THEN NULL
+        ELSE EXTRACT(EPOCH FROM ta.duracionatencion::interval)::int
+      END AS tiempo_real_segundos
+    FROM reservarentrevista re
+    LEFT JOIN estudiante e ON e.idestudiante = re.idestudiante
+    LEFT JOIN motivo m ON m.idmotivo = re.idmotivo
+    LEFT JOIN colaespera ce ON ce.idreservarentrevista = re.idreservarentrevista
+      AND COALESCE(ce.estado, TRUE) = TRUE
+    LEFT JOIN tiempoatencion ta ON ta.idreservarentrevista = re.idreservarentrevista
+      AND COALESCE(ta.estado, TRUE) = TRUE
+    WHERE re.fecha BETWEEN $1 AND $2
+    ORDER BY re.fecha ASC, re.idreservarentrevista ASC
+    `,
+    [startDate, endDate]
   );

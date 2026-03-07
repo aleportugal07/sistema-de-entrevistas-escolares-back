@@ -24,6 +24,7 @@ export const fetchEstudiantes = () =>
       e.nombres,
       e.apellidoPaterno,
       e.apellidoMaterno,
+      e.fechaNacimiento AS fechanacimiento,
       e.idCurso,
       c.nombreCurso,
       c.nivel,
