@@ -352,7 +352,7 @@ export const agendarEntrevista = async (payload) => {
     const motivoCheck = await repository.fetchMotivoPrioridad(idMotivo);
 
     if (motivoCheck.rows.length === 0) {
-      return fail(400, "Motivo no vÃ¡lido.");
+      return fail(400, "Motivo no valido.");
     }
 
     const { tipoprioridad } = motivoCheck.rows[0];
@@ -370,7 +370,7 @@ export const agendarEntrevista = async (payload) => {
     });
 
     if (horarioData.rows.length === 0) {
-      return fail(400, "No se encontrÃ³ un horario vÃ¡lido.");
+      return fail(400, "No se encontró un horario válido.");
     }
 
     const { horainicio, horafin, materia, idmateria: materiaIdHorario } =
@@ -1618,21 +1618,10 @@ export const obtenerComparativaTiemposPorRango = async (startDate, endDate) => {
 
     const comparativa = rows.map((row) => {
       const tiempoEstimadoSegundos = Number(row.tiempo_estimado_segundos);
-      const tiempoRealSegundos = Number(row.tiempo_real_segundos);
 
       const tiempoEstimado = Number.isFinite(tiempoEstimadoSegundos)
         ? formatSecondsAsTime(tiempoEstimadoSegundos)
         : "Sin registro";
-      const tiempoReal = Number.isFinite(tiempoRealSegundos)
-        ? formatSecondsAsTime(tiempoRealSegundos)
-        : "Sin registro";
-
-      let diferencia = "Sin registro";
-      if (Number.isFinite(tiempoEstimadoSegundos) && Number.isFinite(tiempoRealSegundos)) {
-        const delta = tiempoRealSegundos - tiempoEstimadoSegundos;
-        const signo = delta > 0 ? "+" : delta < 0 ? "-" : "";
-        diferencia = `${signo}${formatSecondsAsTime(Math.abs(delta))}`;
-      }
 
       return {
         idreservarentrevista: row.idreservarentrevista,
@@ -1640,8 +1629,8 @@ export const obtenerComparativaTiemposPorRango = async (startDate, endDate) => {
         estudiante: row.estudiante || "Sin registro",
         motivo: row.motivo || "Sin registro",
         tiempoEstimado,
-        tiempoReal,
-        diferencia,
+        inicioEntrevista: row.inicio_entrevista || "Sin registro",
+        duracionEntrevista: row.duracion_entrevista || "Sin registro",
       };
     });
 

@@ -625,10 +625,8 @@ export const fetchComparativaTiemposPorRango = (startDate, endDate) =>
         WHEN ce.tiempoesperaestimado IS NULL THEN NULL
         ELSE EXTRACT(EPOCH FROM ce.tiempoesperaestimado)::int
       END AS tiempo_estimado_segundos,
-      CASE
-        WHEN ta.duracionatencion IS NULL THEN NULL
-        ELSE EXTRACT(EPOCH FROM ta.duracionatencion::interval)::int
-      END AS tiempo_real_segundos
+      TO_CHAR(ta.inicioentrevista AT TIME ZONE 'America/La_Paz', 'HH24:MI:SS') AS inicio_entrevista,
+      TO_CHAR(ta.duracionatencion, 'HH24:MI:SS') AS duracion_entrevista
     FROM reservarentrevista re
     LEFT JOIN estudiante e ON e.idestudiante = re.idestudiante
     LEFT JOIN motivo m ON m.idmotivo = re.idmotivo
